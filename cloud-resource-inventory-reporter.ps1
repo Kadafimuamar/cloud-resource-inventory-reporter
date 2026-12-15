@@ -11,20 +11,20 @@ $ErrorActionPreference = 'Stop'
 function Invoke-InventoryQuery {
     param([string]$Service, [string]$Operation, [string]$Region)
     if ($FixtureDirectory) {
-        $name = if ($Service -eq 's3') { 's3-buckets.json' } else { "$Service-$Region.json" }
+        $name = if ($Service -eq 's3api') { 's3-buckets.json' } else { "$Service-$Region.json" }
         $path = Join-Path $FixtureDirectory $name
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing fixture: $path" }
         return (Get-Content -LiteralPath $path -Raw | ConvertFrom-Json)
     }
     if (-not (Get-Command aws -ErrorAction SilentlyContinue)) { throw 'AWS CLI was not found. Install it or use -FixtureDirectory.' }
     $arguments = @($Service, $Operation, '--output', 'json')
-    if ($Service -ne 's3') { $arguments += @('--region', $Region) }
+    if ($Service -ne 's3api') { $arguments += @('--region', $Region) }
     $raw = & aws @arguments 2>&1
     if ($LASTEXITCODE -ne 0) { throw "AWS $Service $Operation failed: $($raw -join ' ')" }
     return (($raw -join "`n") | ConvertFrom-Json)
 }
 
-if (-not $Regions -or @($Regions | Where-Object { $_ -notmatch '^[a-z]{2}(-gov)?-[a-z]+-\d+$' }).Count -gt 0) {
+if (-not $Regions -or @($Regions | Where-Object { $_ -notmatch '^[a-z]{2}(-gov)?-[a-z]+(?:-[a-z]+)*-\d+$' }).Count -gt 0) {
     throw 'Specify at least one valid AWS region, for example us-east-1.'
 }
 $rows = [System.Collections.Generic.List[object]]::new()
