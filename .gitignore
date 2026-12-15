@@ -1,3 +1,4 @@
-*.csv
 reports/
-logs/
+cloud-resource-report.csv
+*.log
+.env

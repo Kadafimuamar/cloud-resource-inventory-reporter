@@ -1,183 +1,37 @@
 # Cloud Resource Inventory Reporter
 
-Cloud Resource Inventory Reporter is a PowerShell utility designed to automate cloud infrastructure discovery and generate inventory reports for administrators, infrastructure teams, and engineering technology organizations.
+A read-only PowerShell tool for a quick AWS inventory. It lists EC2 instances, RDS database instances, and S3 buckets, then writes CSV and JSON reports locally. The repository includes fabricated fixtures so anyone can try it without an AWS account.
 
-The tool connects to cloud provider APIs, inventories available resources, and exports findings to a CSV report for documentation, auditing, and operational visibility.
+## Quick start without cloud credentials
 
----
-
-## Are You Trying to Figure Out...
-
-* What cloud resources currently exist in your AWS environment?
-* Which databases are running and available?
-* How to generate a quick inventory report for documentation or auditing purposes?
-* How to identify cloud assets without manually browsing management consoles?
-* How to create a repeatable infrastructure discovery process?
-* How to establish a baseline before cloud migrations or environment reviews?
-
-Cloud Resource Inventory Reporter helps infrastructure teams quickly identify resources and generate inventory reports using PowerShell and cloud provider APIs.
-
----
-
-## Current Capabilities
-
-### AWS Resource Discovery
-
-The current release supports:
-
-* AWS CLI integration
-* AWS credential authentication
-* Amazon RDS inventory reporting
-* Resource status collection
-* Region identification
-* Availability Zone reporting
-* CSV report generation
-* PowerShell automation workflows
-
----
-
-## Example Output
-
-```text
-CloudProvider    : AWS
-ResourceType     : RDS
-ResourceName     : myguitarshop
-Engine           : mysql
-Status           : available
-Region           : us-east-1
-AvailabilityZone : us-east-1f
-```
-
-Generated CSV output:
-
-```csv
-CloudProvider,ResourceType,ResourceName,Engine,Status,Region,AvailabilityZone
-AWS,RDS,myguitarshop,mysql,available,us-east-1,us-east-1f
-```
-
----
-
-## Intended Users
-
-* Infrastructure Administrators
-* Cloud Administrators
-* Systems Engineers
-* Engineering Technology Teams
-* IT Operations Staff
-* Managed Service Providers
-* Public Sector Technology Teams
-
----
-
-## Installation
-
-### Prerequisites
-
-* Windows PowerShell
-* AWS CLI
-* AWS Account
-* Configured AWS Credentials
-
-Verify AWS CLI installation:
+Install PowerShell 7, clone this repository, then run:
 
 ```powershell
-aws --version
+./cloud-resource-inventory-reporter.ps1 -FixtureDirectory ./fixtures -Regions us-east-1
 ```
 
-Configure credentials:
+Find `inventory.csv` and `inventory.json` in `reports/`. The fixture contains one sample EC2 instance, one RDS database, and one S3 bucket. All identifiers are fabricated.
+
+## Inventory your AWS account
+
+Install [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), configure an existing profile or role with read-only access, and verify `aws sts get-caller-identity` in your own terminal. Then run:
 
 ```powershell
-aws configure
+./cloud-resource-inventory-reporter.ps1 -Regions us-east-1,us-west-2 -OutputDirectory ./reports
 ```
 
----
+The tool calls `ec2 describe-instances`, `rds describe-db-instances` for each selected region, and `s3api list-buckets` once. Grant only the corresponding list/describe permissions and any organization-specific permissions needed to use your profile. AWS CLI handles pagination for these calls. The S3 bucket location is intentionally shown as `not queried`; this version does not determine bucket regions. It does not discover every AWS resource type or every region automatically.
 
-## Usage
+The script stops on missing permissions or AWS CLI errors rather than creating a misleading partial report. It makes no cloud write calls. Local report files may reveal infrastructure names and identifiers; `reports/` is ignored by Git. Do not post live reports in issues or pull requests.
 
-Navigate to the project directory:
+## Output fields
 
-```powershell
-cd C:\Projects\cloud-resource-inventory-reporter
-```
+`CloudProvider`, `ResourceType`, `ResourceId`, `ResourceName`, `Status`, `Region`, `Details`. A zero-resource scan writes a CSV header and `[]` JSON. The output directory is created locally if needed.
 
-Run the script:
+## Tests and community
 
-```powershell
-.\cloud-resource-inventory-reporter.ps1
-```
-
-Output:
-
-```text
-Cloud inventory report created.
-Resources Found: 2
-```
-
-The report is exported to:
-
-```text
-cloud-resource-report.csv
-```
-
----
-
-## Current Roadmap
-
-### Planned AWS Enhancements
-
-* EC2 Inventory Reporting
-* S3 Bucket Discovery
-* VPC Discovery
-* Security Group Reporting
-* IAM Inventory Reporting
-* Multi-Region Scanning
-
-### Planned Azure Enhancements
-
-* Azure CLI Integration
-* Azure Resource Inventory
-* Azure Resource Group Discovery
-* Azure VM Reporting
-* Azure Storage Reporting
-
-### Reporting Enhancements
-
-* HTML Reports
-* Dashboard Output
-* Scheduled Reporting
-* Historical Inventory Tracking
-* Change Detection
-
----
-
-## Commercial Support
-
-Using this tool as part of a larger cloud migration, infrastructure audit, or operational assessment?
-
-CivicSpan IT Group provides:
-
-* Infrastructure Technology Support
-* Cloud Administration Assistance
-* PowerShell Automation
-* Technical Documentation
-* Engineering Technology Support
-* Bentley ProjectWise Administration
-* Infrastructure Workflow Optimization
-
-Website:
-https://civicspanitgroup.com
-
-GitHub:
-https://github.com/keiruff
-
-LinkedIn:
-https://www.linkedin.com/company/civicspan-it-group
-
-ORCID:
-https://orcid.org/0009-0003-4380-2281
-
----
+Install Pester 5 and run `Invoke-Pester -Path tests`. GitHub Actions runs the offline fixture suite for pull requests and pushes to main. See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md). Open an issue for a bug or feature request; contributors are welcome to add more read-only resource types and providers with fabricated tests. A community takes participation, so discussions and issues are open for questions and proposals.
 
 ## License
 
-MIT License
+[MIT](LICENSE). Maintained by CivicSpan IT Group. Commercial support: https://civicspanitgroup.com
