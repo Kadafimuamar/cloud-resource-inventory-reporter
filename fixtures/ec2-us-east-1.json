@@ -1,1 +1,1 @@
-
+{"Reservations":[{"Instances":[{"InstanceId":"i-0123456789abcdef0","InstanceType":"t3.small","State":{"Name":"running"},"Tags":[{"Key":"Name","Value":"sample-web"}]}]}]}

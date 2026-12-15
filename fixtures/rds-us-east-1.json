@@ -1,1 +1,1 @@
-
+{"DBInstances":[{"DBInstanceArn":"arn:aws:rds:us-east-1:111122223333:db:sample-db","DBInstanceIdentifier":"sample-db","DBInstanceStatus":"available","Engine":"postgres"}]}
