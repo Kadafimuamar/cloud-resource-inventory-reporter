@@ -20,7 +20,7 @@ Install [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-start
 ./cloud-resource-inventory-reporter.ps1 -Regions us-east-1,us-west-2 -OutputDirectory ./reports
 ```
 
-The tool calls `ec2 describe-instances`, `rds describe-db-instances` for each selected region, and `s3api list-buckets` once. Grant only the corresponding list/describe permissions and any organization-specific permissions needed to use your profile. AWS CLI handles pagination for these calls. The S3 bucket location is intentionally shown as `not queried`; this version does not determine bucket regions. It does not discover every AWS resource type or every region automatically.
+The tool calls `ec2 describe-instances`, `rds describe-db-instances` for each selected region, and `s3api list-buckets` once. Grant only the corresponding list/describe permissions and any organization-specific permissions needed to use your profile. See [docs/permissions.md](docs/permissions.md) for the exact IAM actions and an example least-privilege policy. AWS CLI handles pagination for these calls. The S3 bucket location is intentionally shown as `not queried`; this version does not determine bucket regions. It does not discover every AWS resource type or every region automatically.
 
 The script stops on missing permissions or AWS CLI errors rather than creating a misleading partial report. It makes no cloud write calls. Local report files may reveal infrastructure names and identifiers; `reports/` is ignored by Git. Do not post live reports in issues or pull requests.
 
